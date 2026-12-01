@@ -91,7 +91,7 @@ const TH: Copy = {
   },
   rulesTitle: "กติกาเพิ่มเติม",
   rules: [
-    `ทุกคนเริ่มที่ ${ELO.start} ใหม่ทุกซีซัน (ซีซันละไตรมาส: ม.ค.–มี.ค., เม.ย.–มิ.ย., ก.ค.–ก.ย., ต.ค.–ธ.ค.)`,
+    `ทุกคนเริ่มที่ ${ELO.start} ใหม่ทุกซีซัน (ตั้งแต่ 1 ธ.ค. 2569 ซีซันละ 1 เดือน ก่อนหน้านั้นซีซันละไตรมาส)`,
     `ใครเล่นยังไม่ครบ ${ELO.provisionalGames} นัดในซีซันนั้น (หรือทั้งหมด ในมุมมองรวมทุกซีซัน) จะขึ้นว่า "รอประมวลผล" เพราะคะแนนยังไม่นิ่ง`,
     "แมตช์ก่อนเปิดระบบซีซันอยู่ใน “พรีซีซัน” ไม่ได้ลบทิ้ง เปิดดูย้อนหลังได้",
     "มุมมอง “รวมทุกซีซัน” คิด Elo ต่อเนื่องตั้งแต่แมตช์แรก",
@@ -159,7 +159,7 @@ const EN: Copy = {
   },
   rulesTitle: "Other rules",
   rules: [
-    `Everyone restarts at ${ELO.start} each season (one season per quarter: Jan–Mar, Apr–Jun, Jul–Sep, Oct–Dec).`,
+    `Everyone restarts at ${ELO.start} each season (one season per calendar month since 1 Dec 2026; quarterly before that).`,
     `Ratings show “Pending” until a player has ${ELO.provisionalGames} games in that season (or in total, in the all-seasons view).`,
     "Matches from before seasons started are in the “Pre-season” — nothing was deleted.",
     "“All seasons” runs Elo continuously from the very first match.",

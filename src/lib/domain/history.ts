@@ -1,4 +1,4 @@
-import { involves, outcomeOf, type Roster } from "./league";
+import { involves, isBetween, outcomeOf, type Roster } from "./league";
 import { sortChronologically, winnerPlayerId } from "./match";
 import type { Match } from "./types";
 
@@ -12,6 +12,8 @@ export interface HistoryQuery {
   player: number | null;
   /** With `player`: only that player's wins. */
   winsOnly: boolean;
+  /** Two seat numbers: only matches between these two players. */
+  pair: [number, number] | null;
   from: string | null;
   to: string | null;
   includeVoid: boolean;
@@ -32,12 +34,16 @@ export function parseHistoryQuery(params: Record<string, string | string[] | und
   const get = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : undefined);
   const filter = HISTORY_FILTERS.includes(get("filter") as HistoryFilter) ? (get("filter") as HistoryFilter) : "all";
   const seat = Number.parseInt(get("player") ?? "", 10);
+  const pairSeats = (get("pair") ?? "").split("-").map((s) => Number.parseInt(s, 10));
+  const pair: [number, number] | null =
+    pairSeats.length === 2 && pairSeats.every((s) => Number.isInteger(s) && s > 0) && pairSeats[0] !== pairSeats[1] ? [pairSeats[0], pairSeats[1]] : null;
   const from = get("from");
   const to = get("to");
   return {
     filter,
     player: Number.isInteger(seat) && seat > 0 ? seat : null,
     winsOnly: get("wins") === "1",
+    pair,
     from: from && DATE_RE.test(from) ? from : null,
     to: to && DATE_RE.test(to) ? to : null,
     includeVoid: get("void") === "1",
@@ -61,10 +67,12 @@ const totalGoals = (m: Match) => m.sides[0].goals + m.sides[1].goals;
  */
 export function queryHistory(matches: readonly Match[], roster: Roster, q: HistoryQuery): HistoryPage {
   const player = q.player === null ? null : roster.find((p) => p.seat === q.player) ?? null;
+  const pair = q.pair ? q.pair.map((seat) => roster.find((p) => p.seat === seat)) : null;
 
   let list = sortChronologically(matches)
     .filter((m) => q.includeVoid || m.status !== "void")
     .filter((m) => inDateRange(m, q.from, q.to))
+    .filter((m) => !pair || (pair[0] && pair[1] ? isBetween(m, pair[0].id, pair[1].id) : false))
     .filter((m) => !player || involves(m, player.id))
     .filter((m) => !player || !q.winsOnly || (m.status !== "void" && outcomeOf(m, player.id) === "W"));
 

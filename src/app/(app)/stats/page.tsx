@@ -1,4 +1,4 @@
-import { BarChart3, Shield } from "lucide-react";
+import { BarChart3, Shield, Trophy } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -115,7 +115,12 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
     <div className="space-y-6">
       {profileLinks}
       <SeasonPicker seasons={seasons} scope={scope} hrefs={seasonHrefs} />
-      {scope === "all" && <p className="text-xs text-muted-foreground">{t("season.allNote")}</p>}
+      <div className="-mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+        {scope === "all" && <p className="text-muted-foreground">{t("season.allNote")}</p>}
+        <Link href="/seasons" className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground">
+          <Trophy className="size-3.5" aria-hidden /> {t("season.summaryLink")} →
+        </Link>
+      </div>
       {leagueCharts}
       {roster.length > 2 && (
         <nav aria-label={t("stats.choosePair")} className="flex flex-wrap gap-2">

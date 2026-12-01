@@ -1,4 +1,4 @@
-import { AlertTriangle, Camera, CalendarRange, UserPlus } from "lucide-react";
+import { AlertTriangle, Camera, CalendarRange, History, Trophy, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { HeroScoreboard } from "@/components/dashboard/hero-scoreboard";
 import { Highlights } from "@/components/dashboard/highlights";
@@ -54,13 +54,24 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
   const me: PlayerKey | null = ctx.me?.id === pair.a.id ? "a" : ctx.me?.id === pair.b.id ? "b" : null;
 
   const href = (patch: Record<string, string | null>) => hrefWith("/", params, patch);
+  const seasonQuery = scope === "all" ? "" : `season=${encodeURIComponent(scope)}`;
+  const historyHref = seasonQuery ? `/matches?${seasonQuery}` : "/matches";
+  const pairHistoryHref = `/matches?pair=${pair.seats[0]}-${pair.seats[1]}${seasonQuery ? `&${seasonQuery}` : ""}`;
   const seasonHrefs = Object.fromEntries(
     [...seasons.map((s) => s.key), "all"].map((k) => [k, href({ season: k, pair: null })]),
   ) as Record<Scope, string>;
   const header = (
     <>
       <SeasonPicker seasons={seasons} scope={scope} hrefs={seasonHrefs} />
-      {scope === "all" && <p className="text-xs text-muted-foreground">{t("season.allNote")}</p>}
+      <div className="-mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+        {scope === "all" && <p className="text-muted-foreground">{t("season.allNote")}</p>}
+        <Link href="/seasons" className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground">
+          <Trophy className="size-3.5" aria-hidden /> {t("season.summaryLink")} →
+        </Link>
+        <Link href={historyHref} className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground">
+          <History className="size-3.5" aria-hidden /> {t("dash.allHistory")} →
+        </Link>
+      </div>
       <StandingsTable rows={standings} elo={elo} mode={mode} modeHrefs={{ elo: href({ rank: null }), points: href({ rank: "points" }) }} meId={ctx.me?.id ?? null} />
       {roster.length > 2 && (
         <PairRecords records={pairRecords(all, roster)} selected={`${pair.seats[0]}-${pair.seats[1]}`} hrefFor={(key) => href({ pair: key })} />
@@ -86,6 +97,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
                     <Link href={seasonHrefs[previous.key]}>{t("season.viewPrev")}</Link>
                   </Button>
                 )}
+                <Button asChild size="lg" variant="outline" className="h-11 px-5">
+                  <Link href="/seasons">{t("season.summaryLink")}</Link>
+                </Button>
                 <Button asChild size="lg" variant="outline" className="h-11 px-5">
                   <Link href={seasonHrefs.all}>{t("season.viewAll")}</Link>
                 </Button>
@@ -124,6 +138,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
       <PairScope seats={pair.seats}>
         <div id="h2h" className="space-y-5 sm:space-y-6">
           <HeroScoreboard pair={pair} summary={summary} me={me} />
+          <div className="-mt-2 flex justify-end">
+            <Button asChild variant="outline" size="sm" className="h-9">
+              <Link href={pairHistoryHref}>
+                <History aria-hidden /> {t("dash.viewHistory", { a: pair.a.display_name, b: pair.b.display_name })}
+              </Link>
+            </Button>
+          </div>
           {matches.length === 0 && (
             <p className="panel px-4 py-6 text-center text-sm text-muted-foreground">
               {t("dash.notPlayed", { a: pair.a.display_name, b: pair.b.display_name })}

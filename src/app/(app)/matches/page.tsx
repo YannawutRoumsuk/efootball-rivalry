@@ -7,8 +7,11 @@ import { HistoryFilters } from "@/components/matches/history-filters";
 import { MatchCard } from "@/components/matches/match-card";
 import { Button } from "@/components/ui/button";
 import { parseHistoryQuery, queryHistory } from "@/lib/domain/history";
+import { allPairs } from "@/lib/domain/league";
 import { seasonalEloChanges } from "@/lib/domain/rating";
-import { getT } from "@/lib/i18n/server";
+import { listSeasons, matchesInScope, type SeasonKey } from "@/lib/domain/seasons";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { seasonName, seasonPeriod } from "@/lib/i18n/seasons";
 import { asUser, requirePageContext, loadMatches } from "@/lib/server/context";
 
 export async function generateMetadata() {
@@ -17,13 +20,19 @@ export async function generateMetadata() {
 
 export default async function MatchesPage({ searchParams }: PageProps<"/matches">) {
   const params = await searchParams;
-  const [ctx, t] = await Promise.all([requirePageContext(), getT()]);
+  const [ctx, t, locale] = await Promise.all([requirePageContext(), getT(), getLocale()]);
   const roster = ctx.roster;
 
   const all = await asUser(ctx.userId, (tx) => loadMatches(tx, ctx.rivalry!.id));
+  const epoch = ctx.rivalry!.season_epoch;
+  const seasons = listSeasons(all, epoch);
+  // History shows every season unless one is picked.
+  const season = seasons.find((s) => s.key === params.season)?.key ?? null;
   const query = parseHistoryQuery(params);
-  const page = queryHistory(all, roster, query);
-  const elo = seasonalEloChanges(all, roster.map((p) => p.id), ctx.rivalry!.season_epoch);
+  const page = queryHistory(season ? matchesInScope(all, season as SeasonKey, epoch) : all, roster, query);
+  const elo = seasonalEloChanges(all, roster.map((p) => p.id), epoch);
+  const asFilter = (p: { seat: number; display_name: string }) => ({ seat: p.seat, name: p.display_name });
+  const pairs = roster.length > 2 ? allPairs(roster).map(([a, b]) => ({ key: `${a.seat}-${b.seat}`, a: asFilter(a), b: asFilter(b) })) : [];
 
   const pageHref = (n: number) => {
     const sp = new URLSearchParams();
@@ -47,7 +56,11 @@ export default async function MatchesPage({ searchParams }: PageProps<"/matches"
         }
       />
       <Suspense>
-        <HistoryFilters players={roster.map((p) => ({ seat: p.seat, name: p.display_name }))} />
+        <HistoryFilters
+          players={roster.map(asFilter)}
+          pairs={pairs}
+          seasons={seasons.map((s) => ({ key: s.key, name: seasonName(s, t), sub: seasonPeriod(s, t, locale) }))}
+        />
       </Suspense>
 
       {all.length === 0 ? (

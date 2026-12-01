@@ -10,8 +10,17 @@ import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n/core";
 import { cn } from "@/lib/utils";
 
+interface FilterPlayer {
+  seat: number;
+  name: string;
+}
+
 interface HistoryFiltersProps {
-  players: Array<{ seat: number; name: string }>;
+  players: FilterPlayer[];
+  /** Every pairing ("1-2" …) for the who-vs-who chips; empty with only two players. */
+  pairs: Array<{ key: string; a: FilterPlayer; b: FilterPlayer }>;
+  /** Season chips, newest first; history shows every season unless one is picked. */
+  seasons: Array<{ key: string; name: string; sub: string }>;
 }
 
 const OPTIONS: Array<{ id: HistoryFilter; label: MessageKey }> = [
@@ -25,7 +34,7 @@ const OPTIONS: Array<{ id: HistoryFilter; label: MessageKey }> = [
 const chip = "h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap transition-colors";
 
 /** Filters live in the URL so they survive refresh and can be shared. */
-export function HistoryFilters({ players }: HistoryFiltersProps) {
+export function HistoryFilters({ players, pairs, seasons }: HistoryFiltersProps) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -35,6 +44,8 @@ export function HistoryFilters({ players }: HistoryFiltersProps) {
   const current = (params.get("filter") ?? "all") as HistoryFilter;
   const player = params.get("player");
   const winsOnly = params.get("wins") === "1";
+  const pair = params.get("pair");
+  const season = params.get("season");
 
   function update(patch: Record<string, string | null>) {
     const next = new URLSearchParams(params.toString());
@@ -61,6 +72,39 @@ export function HistoryFilters({ players }: HistoryFiltersProps) {
           </button>
         ))}
       </div>
+
+      {pairs.length > 0 && (
+        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="toolbar" aria-label={t("filter.byPair")}>
+          <button
+            type="button"
+            aria-pressed={!pair}
+            onClick={() => update({ pair: null })}
+            className={cn(chip, !pair ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
+          >
+            {t("filter.allPairs")}
+          </button>
+          {pairs.map((p) => {
+            const active = pair === p.key;
+            return (
+              <button
+                key={p.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => update({ pair: active ? null : p.key })}
+                className={cn(chip, "inline-flex items-center gap-1.5", active ? "border-foreground/60 bg-accent" : "text-muted-foreground hover:border-foreground/30")}
+              >
+                <span className="font-semibold" style={{ color: seatColor(p.a.seat) }}>
+                  {p.a.name}
+                </span>
+                <span className="text-xs text-muted-foreground">{t("filter.vs")}</span>
+                <span className="font-semibold" style={{ color: seatColor(p.b.seat) }}>
+                  {p.b.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="toolbar" aria-label={t("filter.byPlayer")}>
         <button
@@ -93,6 +137,35 @@ export function HistoryFilters({ players }: HistoryFiltersProps) {
           </label>
         )}
       </div>
+
+      {seasons.length > 1 && (
+        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="toolbar" aria-label={t("season.label")}>
+          <button
+            type="button"
+            aria-pressed={!season}
+            onClick={() => update({ season: null })}
+            className={cn(chip, !season ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
+          >
+            {t("season.all")}
+          </button>
+          {seasons.map((s) => {
+            const active = season === s.key;
+            return (
+              <button
+                key={s.key}
+                type="button"
+                aria-pressed={active}
+                title={s.sub}
+                onClick={() => update({ season: active ? null : s.key })}
+                className={cn(chip, active ? "border-foreground/60 bg-accent" : "text-muted-foreground hover:text-foreground")}
+              >
+                {s.name}
+                {s.sub && <span className="ml-1.5 text-xs text-muted-foreground">{s.sub}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1">
