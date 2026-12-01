@@ -25,6 +25,7 @@ export const FORMULAS = [
   "radar",
   "outcomeSplit",
   "modes",
+  "champion",
 ] as const;
 export type FormulaId = (typeof FORMULAS)[number];
 

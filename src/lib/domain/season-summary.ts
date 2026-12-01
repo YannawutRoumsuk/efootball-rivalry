@@ -1,3 +1,4 @@
+import { championRule, eloChampion, eloRanking, type ChampionRule, type RankedPlayer } from "./champion";
 import { computeElo } from "./elo";
 import { computeStandings, type Roster, type StandingRow } from "./league";
 import { officialMatches } from "./match";
@@ -56,7 +57,14 @@ export interface SeasonSummary {
   games: number;
   /** Final (or, for the running season, current) table; only players who played. */
   standings: StandingRow[];
-  /** Top of the table. For the running season this is the leader so far. */
+  /** How this season's champion is decided: Elo (monthly seasons) or league points (earlier ones). */
+  rule: ChampionRule;
+  /** Elo seasons: the champion race with each player's qualification. Empty for points seasons. */
+  ranking: RankedPlayer[];
+  /**
+   * The champion. For the running season, the leader so far. An Elo season
+   * that ended with nobody qualified has none.
+   */
   championId: string | null;
   /** Elo at the end of the season (ratings restart every season). */
   elo: Record<string, number>;
@@ -83,7 +91,13 @@ function seasonAwards(board: readonly PlayerBoardRow[], elo: Record<string, numb
 }
 
 /** One summary per season that has confirmed matches, plus the running season; newest first. */
-export function summarizeSeasons(matches: readonly Match[], roster: Roster, seasons: readonly Season[], epoch: string | null): SeasonSummary[] {
+export function summarizeSeasons(
+  matches: readonly Match[],
+  roster: Roster,
+  seasons: readonly Season[],
+  epoch: string | null,
+  now: Date = new Date(),
+): SeasonSummary[] {
   const out: SeasonSummary[] = [];
   for (const season of seasons) {
     const inSeason = officialMatches(matchesInScope(matches, season.key, epoch));
@@ -91,11 +105,15 @@ export function summarizeSeasons(matches: readonly Match[], roster: Roster, seas
     const standings = computeStandings(inSeason, roster).filter((r) => r.played > 0);
     const ratings = computeElo(inSeason, roster.map((p) => p.id)).players;
     const elo = Object.fromEntries(standings.map((r) => [r.player.id, Math.round(ratings.get(r.player.id)?.rating ?? 0)]));
+    const rule = championRule(season);
+    const ranking = rule === "elo" ? eloRanking(inSeason, standings, elo, season, now) : [];
     out.push({
       season,
       games: inSeason.length,
       standings,
-      championId: standings[0]?.player.id ?? null,
+      rule,
+      ranking,
+      championId: rule === "elo" ? eloChampion(ranking, season.current) : (standings[0]?.player.id ?? null),
       elo,
       awards: seasonAwards(playerBoard(inSeason, roster), elo),
     });

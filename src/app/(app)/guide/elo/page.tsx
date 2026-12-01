@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/layout/page-header";
+import { CHAMPION_RULES } from "@/lib/domain/champion";
 import { ELO, expectedScore, PERFORMANCE_WEIGHTS, type PerformanceKey } from "@/lib/domain/elo";
 import { ELO_EXAMPLES, type EloExample } from "@/lib/domain/elo-examples";
 import { signed } from "@/lib/format";
@@ -92,6 +93,7 @@ const TH: Copy = {
   rulesTitle: "กติกาเพิ่มเติม",
   rules: [
     `ทุกคนเริ่มที่ ${ELO.start} ใหม่ทุกซีซัน (ตั้งแต่ 1 ธ.ค. 2569 ซีซันละ 1 เดือน ก่อนหน้านั้นซีซันละไตรมาส)`,
+    `ตั้งแต่ซีซันรายเดือน แชมป์คือคนที่ Elo สูงสุดตอนจบเดือน ในกลุ่มคนที่เล่นอย่างน้อย ${CHAMPION_RULES.minGames} เกม, เจอคู่แข่งแต่ละคนอย่างน้อย ${CHAMPION_RULES.minPerOpponent} เกม และเล่นอย่างน้อย ${CHAMPION_RULES.minFinalGames} เกมใน ${CHAMPION_RULES.finalDays} วันสุดท้ายของเดือน (Elo เท่ากันดูแต้มตอนเจอกันเอง แล้วค่อยดูแต้มในตาราง)`,
     `ใครเล่นยังไม่ครบ ${ELO.provisionalGames} นัดในซีซันนั้น (หรือทั้งหมด ในมุมมองรวมทุกซีซัน) จะขึ้นว่า "รอประมวลผล" เพราะคะแนนยังไม่นิ่ง`,
     "แมตช์ก่อนเปิดระบบซีซันอยู่ใน “พรีซีซัน” ไม่ได้ลบทิ้ง เปิดดูย้อนหลังได้",
     "มุมมอง “รวมทุกซีซัน” คิด Elo ต่อเนื่องตั้งแต่แมตช์แรก",
@@ -160,6 +162,7 @@ const EN: Copy = {
   rulesTitle: "Other rules",
   rules: [
     `Everyone restarts at ${ELO.start} each season (one season per calendar month since 1 Dec 2026; quarterly before that).`,
+    `From the monthly seasons on, the champion is the highest Elo at the end of the month among players with at least ${CHAMPION_RULES.minGames} games, at least ${CHAMPION_RULES.minPerOpponent} against each opponent, and at least ${CHAMPION_RULES.minFinalGames} in the month's last ${CHAMPION_RULES.finalDays} days (equal Elo: head-to-head points, then league points).`,
     `Ratings show “Pending” until a player has ${ELO.provisionalGames} games in that season (or in total, in the all-seasons view).`,
     "Matches from before seasons started are in the “Pre-season” — nothing was deleted.",
     "“All seasons” runs Elo continuously from the very first match.",

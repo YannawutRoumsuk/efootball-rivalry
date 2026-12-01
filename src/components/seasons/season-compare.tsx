@@ -68,15 +68,16 @@ export function SeasonCompare({ summaries, records, roster, t, locale }: Props) 
                   {p.display_name}
                 </th>
                 {columns.map((s) => {
-                  const place = s.standings.findIndex((r) => r.player.id === p.id);
-                  const row = s.standings[place];
-                  const top = place === 0;
+                  const byElo = s.rule === "elo";
+                  const place = byElo ? s.ranking.findIndex((r) => r.row.player.id === p.id) : s.standings.findIndex((r) => r.player.id === p.id);
+                  const row = s.standings.find((r) => r.player.id === p.id);
+                  const top = s.championId === p.id;
                   return (
                     <td key={s.season.key} className="px-2 py-2.5 text-right">
                       {row ? (
                         <span className={cn("inline-flex items-center gap-1", top ? "font-bold" : "text-muted-foreground")}>
                           {top && <Crown className="size-3.5" style={{ color: seatColor(p.seat) }} aria-label={s.season.current ? t("seasons.leader") : t("seasons.champion")} />}
-                          {t("seasons.ptsShort", { n: row.points })}
+                          {byElo ? t("seasons.eloShort", { n: s.elo[p.id] ?? "—" }) : t("seasons.ptsShort", { n: row.points })}
                           <span className="text-xs font-normal text-muted-foreground">({place + 1})</span>
                         </span>
                       ) : (
