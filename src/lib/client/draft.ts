@@ -10,8 +10,14 @@ export interface MatchDraft {
   playedOn: string | null;
 }
 
-export function emptyDraft(): MatchDraft {
-  return { left: emptyDraftSide(), right: emptyDraftSide(), leftPlayer: null, rightPlayer: null, playedOn: null };
+/** Today's date in Bangkok ("YYYY-MM-DD"), the day seasons and match dates are counted in. */
+export function todayInBangkok(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+/** A blank review form; `playedOn` defaults to nothing (batch import of old shots) unless given. */
+export function emptyDraft(playedOn: string | null = null): MatchDraft {
+  return { left: emptyDraftSide(), right: emptyDraftSide(), leftPlayer: null, rightPlayer: null, playedOn };
 }
 
 export function playersChosen(d: MatchDraft): boolean {

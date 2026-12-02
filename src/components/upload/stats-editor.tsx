@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { seatColor } from "@/components/player/seat-scope";
+import { todayInBangkok } from "@/lib/client/draft";
 import { STAT_KEYS, type ScreenSide, type StatKey } from "@/lib/domain/types";
 import type { DraftSide, ValidationIssue } from "@/lib/domain/validation";
 import { useT } from "@/lib/i18n/client";
@@ -22,6 +23,8 @@ interface StatsEditorProps {
   meta: Record<ScreenSide, SideMeta | null>;
   issues: ValidationIssue[];
   playedOn: string | null;
+  /** The date was pre-filled with the upload day (single upload); batch import of old shots leaves it empty. */
+  dateDefaultsToToday?: boolean;
   onSideChange: (side: ScreenSide, patch: Partial<DraftSide>) => void;
   onPlayedOnChange: (value: string | null) => void;
 }
@@ -132,7 +135,7 @@ function PenaltyRow({
 }
 
 /** Editable left | stat | right grid that mirrors the eFootball stats screen. */
-export function StatsEditor({ left, right, meta, issues, playedOn, onSideChange, onPlayedOnChange }: StatsEditorProps) {
+export function StatsEditor({ left, right, meta, issues, playedOn, dateDefaultsToToday = false, onSideChange, onPlayedOnChange }: StatsEditorProps) {
   const id = useId();
   const t = useT();
   const sideName = (side: ScreenSide) => t(side === "left" ? "common.Left" : "common.Right");
@@ -216,11 +219,11 @@ export function StatsEditor({ left, right, meta, issues, playedOn, onSideChange,
           id={`${id}-date`}
           type="date"
           value={playedOn ?? ""}
-          max={new Date().toISOString().slice(0, 10)}
+          max={todayInBangkok()}
           onChange={(e) => onPlayedOnChange(e.target.value || null)}
           className="h-11"
         />
-        <p className="text-xs text-muted-foreground">{t("editor.dateHint")}</p>
+        <p className="text-xs text-muted-foreground">{t(dateDefaultsToToday ? "editor.dateHintToday" : "editor.dateHint")}</p>
       </div>
 
       <IssueList issues={issues} />

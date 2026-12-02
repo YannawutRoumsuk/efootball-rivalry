@@ -443,6 +443,7 @@ export const en = {
   "editor.addPens": "Went to penalties?",
   "editor.date": "Match date (optional)",
   "editor.dateHint": "Leave empty if unknown — upload time is never used as the match date.",
+  "editor.dateHintToday": "Set to the upload day (today); change it if the match was played on another day. This date decides the season.",
   "editor.sideLabel": "{side} {stat}",
 
   // Validation issues

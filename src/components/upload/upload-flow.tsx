@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ApiError } from "@/lib/api/envelope";
-import { emptyDraft, playersChosen, toSideInputs, type MatchDraft } from "@/lib/client/draft";
+import { emptyDraft, playersChosen, todayInBangkok, toSideInputs, type MatchDraft } from "@/lib/client/draft";
 import { checkDuplicates, extractUpload, saveMatch, type SaveResult } from "@/lib/client/matches";
 import { prepareImageFile, uploadScreenshot } from "@/lib/client/upload";
 import type { DuplicateCandidate } from "@/lib/domain/duplicates";
@@ -53,7 +53,8 @@ export function UploadFlow({ roster, meId }: UploadFlowProps) {
   const [progress, setProgress] = useState(0);
   const [preview, setPreview] = useState<string | null>(null);
   const [uploadId, setUploadId] = useState<string | null>(null);
-  const [draft, setDraft] = useState<MatchDraft>(emptyDraft);
+  // A fresh upload is a match played today by default; the date stays editable.
+  const [draft, setDraft] = useState<MatchDraft>(() => emptyDraft(todayInBangkok()));
   const [aiNote, setAiNote] = useState<ReadNote | null>(null);
   const [suggested, setSuggested] = useState(false);
   const [aiIssues, setAiIssues] = useState<ValidationIssue[]>([]);
@@ -91,7 +92,7 @@ export function UploadFlow({ roster, meId }: UploadFlowProps) {
     setStep("pick");
     setPreview(null);
     setUploadId(null);
-    setDraft(emptyDraft());
+    setDraft(emptyDraft(todayInBangkok()));
     setAiNote(null);
     setSuggested(false);
     setAiIssues([]);
@@ -280,6 +281,7 @@ export function UploadFlow({ roster, meId }: UploadFlowProps) {
                   meta={meta}
                   issues={issues}
                   playedOn={draft.playedOn}
+                  dateDefaultsToToday
                   onSideChange={patchSide}
                   onPlayedOnChange={(v) => setDraft((d) => ({ ...d, playedOn: v }))}
                 />

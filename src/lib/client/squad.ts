@@ -1,5 +1,6 @@
 import type { SquadUploadResponse } from "@/app/api/squad/uploads/route";
 import { apiFetch } from "@/lib/api/envelope";
+import { todayInBangkok } from "@/lib/client/draft";
 import {
   isSigned,
   SQUAD_STAT_KEYS,
@@ -75,9 +76,9 @@ export function editorTeamStats(d: Pick<EditorDraft, "teamUs" | "teamThem">): Te
   return Object.keys(us).length + Object.keys(them).length === 0 ? null : { us, them };
 }
 
+/** Today in Bangkok, the default date of a 3v3 upload. */
 export function todayLocal(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return todayInBangkok();
 }
 
 export function columnsToEditor(

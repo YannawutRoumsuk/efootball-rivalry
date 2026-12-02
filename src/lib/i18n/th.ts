@@ -427,6 +427,7 @@ export const th: Record<keyof typeof en, string> = {
   "editor.addPens": "มีดวลจุดโทษไหม?",
   "editor.date": "วันที่แข่ง (ไม่บังคับ)",
   "editor.dateHint": "ถ้าไม่รู้ปล่อยว่างได้ ระบบไม่ใช้วันที่อัปโหลดแทนวันแข่ง",
+  "editor.dateHintToday": "ใส่วันที่อัปให้แล้ว (วันนี้) ถ้าแข่งวันอื่นเปลี่ยนได้ วันที่นี้ใช้จัดแมตช์เข้าฤดูกาลด้วย",
   "editor.sideLabel": "{stat}ฝั่ง{side}",
 
   "issue.required": "ต้องใส่สกอร์ฝั่ง{side}",
